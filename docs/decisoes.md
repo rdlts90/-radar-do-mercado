@@ -22,3 +22,9 @@ Regras de negócio são especificadas em `features/*.feature` antes do código e
 
 ### 7. Resultados dos ajustes (próxima funcionalidade) — 2026-11-30
 Mostrar o que o mercado recuperou depois de resolver alertas. Período padrão de 30 dias e ganho contado por até 30 dias após resolvido (ambos configuráveis). Só conta dinheiro com prova nos dados (venda, preço novo ou estoque reposto); alerta que some sem prova aparece com aviso e sem valor. Alerta resolvido que volta aparece de novo como alerta normal.
+
+### 8. Regras documentadas em cenários; testes PHPUnit duplicados removidos — 2026-11-30
+As 4 regras, o resumo e a demonstração viraram 45 cenários. Os testes unitários das regras saíram do PHPUnit. **Por quê:** um lugar só para cada regra; o cenário cobre os mesmos limites e é legível pelo negócio.
+
+### 9. PHP 8.4.0 mantido por enquanto — 2026-11-30
+As correções de segurança do Symfony 8 exigem PHP 8.4.1+. A atualização do PHP ficou para depois (o instalador não conseguiu trocar o `php.exe` com o servidor local rodando). **Pendente:** atualizar o PHP e rodar `composer update "symfony/*"`.

@@ -21,10 +21,13 @@ Regra: **nenhum código de produção antes de o usuário aprovar o texto dos ce
 - Mostre o texto ao usuário e **pare** para aprovação. Depois: commit `cenários: <assunto>`.
 
 ## 3. Implementar
+- Antes de criar frase nova, veja as existentes: `php vendor/bin/behat -dl`.
 - `composer bdd` mostra os passos que ainda não existem (snippets). Escreva-os em `features/bootstrap/`:
-  - um contexto por área, herdando `ContextoLaravel` (Laravel novo por cenário, SQLite em memória);
-  - frases reaproveitáveis com `:parametro`; falhas com `$this->confere(...)`, mensagem curta, sem despejar HTML.
-- Regra de negócio fina: monte os dados do cenário à mão (fonte em memória). Mercado fictício só para cenários de demonstração.
+  - um único contexto (`MercadoContext`) composto por traits por assunto (`PassosDeDados`, `PassosDeTela`…); assunto novo = trait novo;
+  - `ContextoLaravel` sobe um Laravel novo por cenário com SQLite em memória;
+  - falhas com `$this->confere(...)`, mensagem curta, sem despejar HTML.
+- Regra de negócio fina: monte os dados com as frases de `PassosDeDados` (viram uma `FonteDoCenario`). Mercado fictício só para resumo e demonstração.
+- Antes de dar por pronto, faça um teste de mutação rápido: mude um limite e confirme que algum cenário falha.
 - Código de produção segue o `CLAUDE.md` (regras puras em `app/Alertas`, textos em `lang/pt_BR`).
 - PHPUnit só para o que é técnico; não duplique o que o cenário já cobre.
 

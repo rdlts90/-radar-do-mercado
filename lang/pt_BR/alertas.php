@@ -9,7 +9,7 @@ return [
     // Legenda dos totais por natureza (cada um é de um tipo de dinheiro diferente).
     'totais' => [
         'venda_em_risco' => 'falta na gôndola + comprar agora',
-        'dinheiro_parado' => 'empatado no estoque (pelo custo)',
+        'dinheiro_parado' => 'empatado no estoque, pelo custo',
         'margem' => 'a mais em :dias com os preços sugeridos',
     ],
 

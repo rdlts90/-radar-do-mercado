@@ -8,7 +8,7 @@ Sistema complementar para mercadinhos: lê dados do ERP do mercado e mostra, em 
 ## Como trabalhamos: BDD
 - A especificação são os cenários em `features/*.feature` (Gherkin em português). Eles rodam como teste.
 - Mudança de comportamento: use a skill `bdd` (cenário → aprovação do usuário → código → testes).
-- Termos em `docs/glossario.md`; decisões em `docs/decisoes.md`.
+- Termos em `docs/glossario.md`; decisões em `docs/decisoes.md`; guia para humanos em `docs/roteiro-bdd.md`.
 
 ## Comandos
 ```bash
@@ -22,7 +22,7 @@ composer run dev                    # servidor + Vite (http://localhost:8000)
 No Windows, o PHP fica em `%USERPROFILE%\.config\herd-lite\bin`.
 
 ## Estrutura
-- `features/` — cenários; `features/bootstrap/` — contextos Behat (base: `ContextoLaravel`).
+- `features/` — cenários (`alertas/`, `resumo`, `demonstracao`); `features/bootstrap/` — `MercadoContext` = `ContextoLaravel` + traits de frases.
 - `app/Fontes/` — `FonteDeDados` (interface) e adaptadores (`FonteFicticia`, `FonteCsv`…), retornando DTOs de `Registros/`.
 - `app/Importacao/Importador.php` — copia qualquer `FonteDeDados` para o SQLite (substitui tudo, em transação).
 - `app/Alertas/` — regras (`Regras/`), curva ABC, `MotorDeAlertas`, `Resumo`: classes puras. Só `CarregaAnalise` lê o banco.

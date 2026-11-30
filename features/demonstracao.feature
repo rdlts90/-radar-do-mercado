@@ -14,3 +14,10 @@ Funcionalidade: Demonstração para o dono do mercado
     Quando eu abro o resumo
     Então vejo o aviso "Ainda não há dados do mercado"
     E não vejo o aviso "Dados de demonstração"
+
+  Cenário: dados de verdade não mostram o aviso de demonstração
+    Dado o produto "Arroz 5kg" com preço R$ 27,90, custo R$ 21,50 e estoque 100
+    E ele vende 2 por dia
+    Quando eu abro o resumo
+    Então não vejo o aviso "Dados de demonstração"
+    E vejo o aviso "Nenhum alerta agora"
