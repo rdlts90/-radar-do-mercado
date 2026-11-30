@@ -48,6 +48,22 @@ class FonteFicticia implements FonteDeDados
         'novo_iogurte' => '90016',           // cadastrado há 10 dias, já vendendo
         'novo_sem_venda' => '90017',         // cadastrado há 5 dias, ainda sem venda
         'preco_zero' => '90018',
+        // Resultados (comparados com a foto de 7 dias atrás, ver FOTO_ANTERIOR)
+        'resolvido_margem' => '90019',       // preço subiu há 6 dias: margem corrigida
+        'sumiu_sem_venda' => '90020',        // estoque zerado sem nenhuma venda: saiu sem prova
+    ];
+
+    /** Quantos dias antes da data de referência foi a importação anterior da demonstração. */
+    public const DIAS_FOTO_ANTERIOR = 7;
+
+    /**
+     * Alertas da importação anterior: [caso, tipo de alerta, dados da foto].
+     * Os dois primeiros produtos comuns que mais vendem entram como "Possível falta" e "Comprar agora" resolvidos.
+     */
+    public const FOTO_ANTERIOR = [
+        ['resolvido_margem', 'margem_corroida', ['preco_centavos' => 329]],
+        ['sumiu_sem_venda', 'dinheiro_parado', ['estoque' => 6]],
+        ['parado_panetone', 'dinheiro_parado', ['estoque' => 48]],
     ];
 
     /** Código que aparece nas vendas mas não existe no cadastro de produtos. */
@@ -290,6 +306,12 @@ class FonteFicticia implements FonteDeDados
         $this->plantado($c['preco_zero'], 'Sacola retornável', 'Outros', 0, 120,
             $todoDia, 1, 50);
 
+        // Resultados
+        $this->plantado($c['resolvido_margem'], 'Molho de tomate 340g', 'Mercearia', 389, 290,
+            $todoDia, 4, $paraDias(15), precoAntes: [self::DIAS_FOTO_ANTERIOR, 329]);
+        $this->plantado($c['sumiu_sem_venda'], 'Vela aromática 200g', 'Casa', 1990, 1100,
+            $nunca, 0, 0);
+
         // Vendas de um código que não existe no cadastro
         for ($o = 89; $o >= 0; $o -= 2) {
             $this->venda($o, self::CODIGO_SEM_CADASTRO, 1, 350);
@@ -300,10 +322,11 @@ class FonteFicticia implements FonteDeDados
      * @param  Closure(int): bool  $vendeEm  em quais dias ("o") o produto vende
      * @param  Closure(float): float|float|int  $estoque  fixo ou calculado pela média diária dos últimos 28 dias
      * @param  list<array{int, int}>|null  $custos  [[o, custo em centavos], ...]
+     * @param  array{int, int}|null  $precoAntes  [o, preço]: desse dia para trás vendia por esse preço
      */
     private function plantado(
         string $codigo, string $nome, string $categoria, int $preco, ?int $custo,
-        Closure $vendeEm, float $porDia, Closure|float|int $estoque, ?array $custos = null,
+        Closure $vendeEm, float $porDia, Closure|float|int $estoque, ?array $custos = null, ?array $precoAntes = null,
     ): void {
         $custos ??= $custo === null ? [] : [[89, $custo]];
         foreach ($custos as [$o, $valor]) {
@@ -316,7 +339,7 @@ class FonteFicticia implements FonteDeDados
                 continue;
             }
             $quantidade = max(1, $this->poisson($porDia * $this->fatores[$o]));
-            $this->venda($o, $codigo, $quantidade, $preco);
+            $this->venda($o, $codigo, $quantidade, $precoAntes !== null && $o >= $precoAntes[0] ? $precoAntes[1] : $preco);
             if ($o < 28) {
                 $ultimos28 += $quantidade;
             }

@@ -28,6 +28,7 @@
                 foreach (\App\Alertas\TipoAlerta::cases() as $t) {
                     $abas[] = [$t->titulo(), route('alertas', $t), request()->route('tipo') === $t, $contagem[$t->value]];
                 }
+                $abas[] = ['Resultados', route('resultados'), request()->routeIs('resultados'), null];
             @endphp
             <nav class="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2 text-sm" aria-label="Telas">
                 @foreach ($abas as [$nome, $url, $ativa, $quantos])

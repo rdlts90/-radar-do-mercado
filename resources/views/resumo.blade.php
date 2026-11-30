@@ -8,6 +8,13 @@
         As {{ count($principais) }} ações que mais valem dinheiro agora. Cada cor é um tipo de dinheiro diferente.
     </p>
 
+    @if ($linhaResultados)
+        <a href="{{ route('resultados') }}"
+           class="mt-3 block rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-200 hover:ring-emerald-600">
+            {{ $linhaResultados }} <span class="font-medium">Ver resultados →</span>
+        </a>
+    @endif
+
     @if ($principais === [])
         <p class="mt-6 rounded-xl bg-white p-6 text-center text-stone-600 shadow-sm">Nenhum alerta agora. Tudo em ordem.</p>
     @else

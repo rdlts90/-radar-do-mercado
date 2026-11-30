@@ -4,12 +4,14 @@ namespace App\Importacao;
 
 use App\Fontes\FonteDeDados;
 use App\Models\Importacao;
+use App\Resultados\FotoDosAlertas;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Copia os dados de uma FonteDeDados para o banco local (SQLite) deste sistema.
  * Cada importação substitui a anterior por inteiro. Tudo numa transação:
  * se algo falhar, os dados antigos ficam como estavam.
+ * No fim, tira a foto dos alertas do dia (histórico usado pelos resultados).
  */
 class Importador
 {
@@ -48,13 +50,17 @@ class Importador
                 'custo_centavos' => $c->custoCentavos,
             ]);
 
-            return Importacao::create([
+            $importacao = Importacao::create([
                 'fonte' => $fonte->nome(),
                 'data_referencia' => $fonte->dataReferencia()->toDateString(),
                 'produtos' => $produtos,
                 'vendas' => $vendas,
                 'custos' => $custos,
             ]);
+
+            (new FotoDosAlertas)->tirar($importacao->data_referencia);
+
+            return $importacao;
         });
     }
 

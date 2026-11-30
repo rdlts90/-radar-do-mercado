@@ -1,6 +1,9 @@
 <?php
 
+use App\Alertas\TipoAlerta;
 use App\Importacao\Importador;
+use App\Models\Importacao;
+use App\Resultados\FotoDosAlertas;
 use Behat\Step\Given;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
@@ -27,6 +30,12 @@ trait PassosDeDados
     /** @var array<string, list<array{int, int}>> */
     private array $custos = [];
 
+    /** @var array<string, array<int, int>> nome => [dias atrás => preço da venda], quando difere do preço atual */
+    private array $precosDeVenda = [];
+
+    /** @var list<array{string, string, TipoAlerta, array<string, mixed>}> [data, nome, tipo, dados] */
+    private array $fotos = [];
+
     private ?string $ultimoProduto = null;
 
     private bool $dadosCarregados = false;
@@ -41,7 +50,7 @@ trait PassosDeDados
     #[Given('/^que hoje é (\d{2}\/\d{2}\/\d{4})$/')]
     public function queHojeE(string $data): void
     {
-        $this->hoje = CarbonImmutable::createFromFormat('d/m/Y', $data)->startOfDay();
+        $this->hoje = $this->data($data);
     }
 
     #[Given('/^o produto "([^"]+)" com preço R\$ ([\d.,]+), custo R\$ ([\d.,]+) e estoque (-?[\d.,]+)$/')]
@@ -107,6 +116,37 @@ trait PassosDeDados
         ];
     }
 
+    #[Given('/^ele vendeu ([\d.,]+) por dia de (\d{2}\/\d{2}\/\d{4}) a (\d{2}\/\d{2}\/\d{4})(?: a R\$ ([\d.,]+))?$/')]
+    public function vendeuDeA(string $quantidade, string $de, string $ate, string $preco = ''): void
+    {
+        $nome = $this->ultimo();
+        $this->vendeEntre($this->diasAtras($de), $this->diasAtras($ate), $this->numero($quantidade));
+        for ($dia = $this->diasAtras($de); $preco !== '' && $dia >= $this->diasAtras($ate); $dia--) {
+            $this->precosDeVenda[$nome][$dia] = $this->centavos($preco);
+        }
+    }
+
+    #[Given('/^que em (\d{2}\/\d{2}\/\d{4}) o "([^"]+)" estava em "([^"]+)"(?: com estoque para ([\d.,]+) dias| com ([\d.,]+) em estoque| vendendo a R\$ ([\d.,]+))?$/')]
+    public function queEmEstavaEm(string $data, string $nome, string $titulo, string $cobertura = '', string $estoque = '', string $preco = ''): void
+    {
+        $tipo = array_values(array_filter(TipoAlerta::cases(), fn ($t) => $t->titulo() === $titulo))[0] ?? null;
+        $this->confere($tipo !== null, "Não existe o alerta \"{$titulo}\".");
+
+        $dados = array_filter([
+            'cobertura_dias' => $cobertura === '' ? null : $this->numero($cobertura),
+            'estoque' => $estoque === '' ? null : $this->numero($estoque),
+            'preco_centavos' => $preco === '' ? null : $this->centavos($preco),
+        ], fn ($v) => $v !== null);
+
+        $this->fotos[] = [$data, $nome, $tipo, $dados];
+    }
+
+    #[Given('/^que os resultados olham os últimos (\d+) dias$/')]
+    public function queOsResultadosOlham(string $dias): void
+    {
+        config(['mercado.resultados.periodo_dias' => (int) $dias]);
+    }
+
     /** Chamado pelo primeiro "Quando": grava o mercado do cenário no banco (em memória). */
     protected function carregarDadosDoCenario(): void
     {
@@ -114,9 +154,38 @@ trait PassosDeDados
             return;
         }
 
-        $hoje = $this->hoje ?? CarbonImmutable::createFromFormat('d/m/Y', self::HOJE_PADRAO)->startOfDay();
-        (new Importador)->importar(new FonteDoCenario($hoje, $this->produtos, $this->vendas, $this->custos));
+        $this->gravarFotosAnteriores();
+        (new Importador)->importar(new FonteDoCenario($this->hoje(), $this->produtos, $this->vendas, $this->custos, $this->precosDeVenda));
         $this->dadosCarregados = true;
+    }
+
+    /** Cada data citada em "que em DATA ..." vira uma importação anterior, com a sua foto dos alertas. */
+    private function gravarFotosAnteriores(): void
+    {
+        foreach (array_unique(array_column($this->fotos, 0)) as $data) {
+            Importacao::create(['fonte' => 'cenario', 'data_referencia' => $this->data($data)->toDateString(), 'produtos' => 0, 'vendas' => 0, 'custos' => 0]);
+        }
+
+        foreach ($this->fotos as [$data, $nome, $tipo, $dados]) {
+            $this->confere(isset($this->produtos[$nome]), "O produto \"{$nome}\" da foto não foi cadastrado no cenário.");
+            (new FotoDosAlertas)->gravar($this->data($data), $tipo, $this->produtos[$nome]['codigo'], $nome, null, $dados);
+        }
+    }
+
+    private function hoje(): CarbonImmutable
+    {
+        return $this->hoje ?? $this->data(self::HOJE_PADRAO);
+    }
+
+    private function data(string $data): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat('d/m/Y', $data)->startOfDay();
+    }
+
+    /** "22/11/2026" → quantos dias antes de hoje */
+    private function diasAtras(string $data): int
+    {
+        return (int) round($this->data($data)->diffInDays($this->hoje()));
     }
 
     private function novoProduto(string $nome, int $preco, ?int $custo, float $estoque): void

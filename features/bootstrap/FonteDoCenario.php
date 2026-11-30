@@ -16,12 +16,14 @@ final class FonteDoCenario implements FonteDeDados
      * @param  array<string, array{codigo: string, preco: int, custo: ?int, estoque: float, cadastro: int}>  $produtos  nome => dados
      * @param  array<string, array<int, float>>  $vendas  nome => [dias atrás => quantidade]
      * @param  array<string, list<array{int, int}>>  $custos  nome => [[dias atrás, centavos]]
+     * @param  array<string, array<int, int>>  $precosDeVenda  nome => [dias atrás => centavos], quando não é o preço atual
      */
     public function __construct(
         private readonly CarbonImmutable $hoje,
         private readonly array $produtos,
         private readonly array $vendas,
         private readonly array $custos,
+        private readonly array $precosDeVenda = [],
     ) {}
 
     public function nome(): string
@@ -46,7 +48,7 @@ final class FonteDoCenario implements FonteDeDados
         foreach ($this->vendas as $nome => $dias) {
             foreach ($dias as $diasAtras => $quantidade) {
                 $p = $this->produtos[$nome];
-                yield new VendaRegistro($this->hoje->subDays($diasAtras)->toDateString(), $p['codigo'], $quantidade, $p['preco']);
+                yield new VendaRegistro($this->hoje->subDays($diasAtras)->toDateString(), $p['codigo'], $quantidade, $this->precosDeVenda[$nome][$diasAtras] ?? $p['preco']);
             }
         }
     }

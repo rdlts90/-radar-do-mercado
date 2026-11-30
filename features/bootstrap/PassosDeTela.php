@@ -20,6 +20,18 @@ trait PassosDeTela
         $this->abrir('/');
     }
 
+    #[When('eu abro os resultados')]
+    public function euAbroOsResultados(): void
+    {
+        $this->abrir('/resultados');
+    }
+
+    #[Then('/^"([^"]+)" está como "([^"]+)"$/')]
+    public function estaComo(string $produto, string $situacao): void
+    {
+        $this->oCartaoDiz($produto, $situacao);
+    }
+
     #[When('/^eu abro a lista "([^"]+)"$/')]
     public function euAbroALista(string $titulo): void
     {

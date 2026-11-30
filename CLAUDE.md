@@ -22,11 +22,12 @@ composer run dev                    # servidor + Vite (http://localhost:8000)
 No Windows, o PHP fica em `%USERPROFILE%\.config\herd-lite\bin`.
 
 ## Estrutura
-- `features/` — cenários (`alertas/`, `resumo`, `demonstracao`); `features/bootstrap/` — `MercadoContext` = `ContextoLaravel` + traits de frases.
+- `features/` — cenários (`alertas/`, `resumo`, `resultados`, `demonstracao`); `features/bootstrap/` — `MercadoContext` = `ContextoLaravel` + traits de frases.
 - `app/Fontes/` — `FonteDeDados` (interface) e adaptadores (`FonteFicticia`, `FonteCsv`…), retornando DTOs de `Registros/`.
 - `app/Importacao/Importador.php` — copia qualquer `FonteDeDados` para o SQLite (substitui tudo, em transação).
 - `app/Alertas/` — regras (`Regras/`), curva ABC, `MotorDeAlertas`, `Resumo`: classes puras. Só `CarregaAnalise` lê o banco.
-- `app/Apresentacao/` — `TextoDoAlerta` (frases de `lang/pt_BR/alertas.php`, WhatsApp) e `Formata` (R$, %, dias).
+- `app/Resultados/` — `FotoDosAlertas` (gravada a cada importação), `CalculaResultados` (pura) e `CarregaResultados` (lê o banco).
+- `app/Apresentacao/` — `TextoDoAlerta` / `TextoDoResultado` (frases de `lang/pt_BR/`, WhatsApp) e `Formata` (R$, %, dias).
 - `app/Http/Controllers/PainelController.php` + `resources/views/` — telas Blade/Tailwind.
 - `config/mercado.php` — limites dos alertas e dados da demonstração.
 - `FonteFicticia::CASOS` — produtos plantados para cada alerta.

@@ -28,3 +28,6 @@ As 4 regras, o resumo e a demonstração viraram 45 cenários. Os testes unitár
 
 ### 9. PHP 8.4.0 mantido por enquanto — 2026-11-30
 As correções de segurança do Symfony 8 exigem PHP 8.4.1+. A atualização do PHP ficou para depois (o instalador não conseguiu trocar o `php.exe` com o servidor local rodando). **Pendente:** atualizar o PHP e rodar `composer update "symfony/*"`.
+
+### 10. Resultados: foto dos alertas a cada importação — 2026-11-30
+Cada importação grava a foto dos alertas em `fotos_alertas`, que nunca é apagada pela importação seguinte. Os resultados comparam as fotos com as vendas depois delas. Um alerta é o mesmo enquanto não aparece prova entre uma foto e a seguinte; com prova, vira "Resolvido" e, se aparece de novo depois, é um alerta novo. "Comprar agora" só conta as vendas a partir do dia em que o estoque da foto acabaria; margem que melhorou só porque o custo baixou não conta. A demonstração tem uma importação 7 dias antes, com casos plantados. **Por quê:** só mostrar ao cliente dinheiro que os dados provam.

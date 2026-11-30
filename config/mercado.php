@@ -55,4 +55,10 @@ return [
         'maximo_por_tipo' => 2,
     ],
 
+    // Resultados dos ajustes: o que voltou depois que um alerta foi resolvido.
+    'resultados' => [
+        'periodo_dias' => 30,       // olha os alertas fotografados nesses últimos dias
+        'janela_ganho_dias' => 30,  // o ganho de cada alerta conta por até esses dias depois de resolvido
+    ],
+
 ];
