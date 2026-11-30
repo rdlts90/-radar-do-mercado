@@ -5,28 +5,36 @@ Sistema complementar para mercadinhos: lê dados do ERP do mercado e mostra, em 
 ## Regra inegociável
 **O sistema nunca escreve no ERP do cliente.** Só lê (CSV ou adaptador) e grava no próprio SQLite.
 
+## Como trabalhamos: BDD
+- A especificação são os cenários em `features/*.feature` (Gherkin em português). Eles rodam como teste.
+- Mudança de comportamento: use a skill `bdd` (cenário → aprovação do usuário → código → testes).
+- Termos em `docs/glossario.md`; decisões em `docs/decisoes.md`.
+
 ## Comandos
 ```bash
-composer install && npm install     # dependências
+composer install && npm install && npm run build   # dependências e CSS
 php artisan migrate                 # cria as tabelas
 php artisan mercado:demo            # carrega o mercado fictício (apaga os dados atuais)
-php artisan test                    # testes
+composer test                       # PHPUnit + cenários BDD
+composer bdd                        # só os cenários (Behat)
 composer run dev                    # servidor + Vite (http://localhost:8000)
 ```
 No Windows, o PHP fica em `%USERPROFILE%\.config\herd-lite\bin`.
 
 ## Estrutura
-- `app/Fontes/` — entrada de dados. `FonteDeDados` é a interface; cada ERP vira um adaptador (`FonteFicticia`, `FonteCsv`…). Retornam DTOs de `Registros/`.
+- `features/` — cenários; `features/bootstrap/` — contextos Behat (base: `ContextoLaravel`).
+- `app/Fontes/` — `FonteDeDados` (interface) e adaptadores (`FonteFicticia`, `FonteCsv`…), retornando DTOs de `Registros/`.
 - `app/Importacao/Importador.php` — copia qualquer `FonteDeDados` para o SQLite (substitui tudo, em transação).
-- `app/Alertas/` — regras dos alertas (`Regras/`), curva ABC, `MotorDeAlertas` e `Resumo`: classes puras, sem banco e sem tela. Só `CarregaAnalise` lê o banco e monta os `ProdutoAnalise`.
-- `app/Apresentacao/` — `TextoDoAlerta` (frases a partir de `lang/pt_BR/alertas.php`, texto do WhatsApp) e `Formata` (R$, %, dias).
-- `app/Http/Controllers/PainelController.php` + `resources/views/` — telas Blade/Tailwind (resumo, lista por tipo, cartão em `components/`).
+- `app/Alertas/` — regras (`Regras/`), curva ABC, `MotorDeAlertas`, `Resumo`: classes puras. Só `CarregaAnalise` lê o banco.
+- `app/Apresentacao/` — `TextoDoAlerta` (frases de `lang/pt_BR/alertas.php`, WhatsApp) e `Formata` (R$, %, dias).
+- `app/Http/Controllers/PainelController.php` + `resources/views/` — telas Blade/Tailwind.
 - `config/mercado.php` — limites dos alertas e dados da demonstração.
-- `FonteFicticia::CASOS` — produtos plantados para cada alerta; os testes conferem por esses códigos.
+- `FonteFicticia::CASOS` — produtos plantados para cada alerta.
 
 ## Convenções
-- Código, tabelas e textos em português do Brasil; telas pensadas primeiro para celular.
+- Código, tabelas, cenários e textos em português do Brasil; telas pensadas primeiro para celular.
 - Dinheiro sempre em centavos (`int`); quantidade e estoque em `float` (aceita kg).
 - Datas de cálculo vêm da `data_referencia` da última importação, nunca de `now()`.
 - Nada de dado de cliente (nome, CPF).
 - Solução mais simples primeiro; não adicionar funcionalidade sem pedir.
+- Commits pequenos: `cenários: …` antes, `implementa: …` depois.

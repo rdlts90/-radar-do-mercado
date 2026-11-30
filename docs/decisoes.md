@@ -1,0 +1,24 @@
+# Decisões
+
+Uma linha de contexto, a decisão e o porquê. A mais nova fica embaixo. Para mudar uma decisão, escreva uma nova que substitui a antiga (não apague).
+
+### 1. O sistema nunca escreve no ERP do cliente — 2026-11-29
+Só lê (CSV ou adaptador) e grava no próprio SQLite. **Por quê:** confiança do cliente e zero risco de estragar a operação dele.
+
+### 2. Dinheiro em centavos (`int`), quantidade em `float` — 2026-11-29
+**Por quê:** evitar erro de arredondamento; `float` na quantidade aceita produto a granel (kg).
+
+### 3. Valores de naturezas diferentes nunca se somam — 2026-11-29
+Venda em risco, dinheiro parado e margem aparecem separados. **Por quê:** somar faturamento com estoque e lucro dá um número bonito e falso.
+
+### 4. Limites dos alertas — 2026-11-29
+Falta na gôndola só de 3 a 29 dias parado (a partir de 30 vira dinheiro parado). Margem alvo 20%; na queda após aumento de custo, volta à margem anterior se for maior. Valor da margem = quanto ganharia a mais em 30 dias. Tudo em `config/mercado.php`.
+
+### 5. Resumo: 5 maiores por valor, no máximo 2 por tipo — 2026-11-29
+Sem garantir uma ação de cada natureza. **Por quê:** escolha do dono do produto; manter simples.
+
+### 6. BDD com Behat e Gherkin em português — 2026-11-30
+Regras de negócio são especificadas em `features/*.feature` antes do código e rodam como teste. PHPUnit fica para o que é técnico (formatação, importador, gerador de dados). **Por quê:** a especificação é lida pelo negócio e nunca fica desatualizada; serve de material para apresentar a metodologia.
+
+### 7. Resultados dos ajustes (próxima funcionalidade) — 2026-11-30
+Mostrar o que o mercado recuperou depois de resolver alertas. Período padrão de 30 dias e ganho contado por até 30 dias após resolvido (ambos configuráveis). Só conta dinheiro com prova nos dados (venda, preço novo ou estoque reposto); alerta que some sem prova aparece com aviso e sem valor. Alerta resolvido que volta aparece de novo como alerta normal.
