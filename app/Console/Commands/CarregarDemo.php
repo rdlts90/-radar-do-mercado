@@ -23,14 +23,16 @@ class CarregarDemo extends Command
         $referencia = CarbonImmutable::parse(config('mercado.demo.data_referencia'));
         $fonte = new FonteFicticia((int) config('mercado.demo.semente'), $referencia);
 
-        // Histórico: uma importação anterior (FonteFicticia::DIAS_FOTO_ANTERIOR dias antes) com a sua foto dos alertas.
+        // Histórico: importações anteriores (a mais antiga primeiro), cada uma com a sua foto dos alertas.
         DB::table('fotos_alertas')->delete();
         Importacao::query()->delete();
-        $anterior = $referencia->subDays(FonteFicticia::DIAS_FOTO_ANTERIOR);
-        Importacao::create(['fonte' => 'ficticia', 'data_referencia' => $anterior->toDateString(), 'produtos' => 0, 'vendas' => 0, 'custos' => 0]);
+        $anteriores = [FonteFicticia::DIAS_FOTO_MAIS_ANTIGA, FonteFicticia::DIAS_FOTO_ANTERIOR];
+        foreach ($anteriores as $diasAtras) {
+            Importacao::create(['fonte' => 'ficticia', 'data_referencia' => $referencia->subDays($diasAtras)->toDateString(), 'produtos' => 0, 'vendas' => 0, 'custos' => 0]);
+        }
 
         $importacao = $importador->importar($fonte);
-        $this->fotoAnterior($foto, $anterior);
+        $this->fotosAnteriores($foto, $referencia);
         $inicio = $importacao->data_referencia->subDays(FonteFicticia::DIAS - 1);
 
         $this->info('Dados de demonstração carregados (mercado fictício).');
@@ -40,21 +42,23 @@ class CarregarDemo extends Command
             ['Registros de custo', $importacao->custos],
             ['Período', $inicio->format('d/m/Y').' a '.$importacao->data_referencia->format('d/m/Y')],
             ['Casos plantados', count(FonteFicticia::CASOS)],
-            ['Importação anterior', $anterior->format('d/m/Y')],
+            ['Importações anteriores', implode(' e ', array_map(fn ($d) => $referencia->subDays($d)->format('d/m/Y'), $anteriores))],
         ]);
 
         return self::SUCCESS;
     }
 
     /** Os casos de FOTO_ANTERIOR e os 2 produtos comuns que mais faturam (falta e compra resolvidas). */
-    private function fotoAnterior(FotoDosAlertas $foto, CarbonImmutable $data): void
+    private function fotosAnteriores(FotoDosAlertas $foto, CarbonImmutable $referencia): void
     {
         $nomes = Produto::pluck('nome', 'codigo');
 
-        foreach (FonteFicticia::FOTO_ANTERIOR as [$caso, $tipo, $dados]) {
+        foreach (FonteFicticia::FOTO_ANTERIOR as [$caso, $tipo, $dados, $diasAtras]) {
             $codigo = FonteFicticia::CASOS[$caso];
-            $foto->gravar($data, TipoAlerta::from($tipo), $codigo, $nomes[$codigo], null, $dados);
+            $foto->gravar($referencia->subDays($diasAtras), TipoAlerta::from($tipo), $codigo, $nomes[$codigo], null, $dados);
         }
+
+        $data = $referencia->subDays(FonteFicticia::DIAS_FOTO_ANTERIOR);
 
         $maisVendidos = DB::table('vendas')
             ->whereNotIn('codigo', array_values(FonteFicticia::CASOS))

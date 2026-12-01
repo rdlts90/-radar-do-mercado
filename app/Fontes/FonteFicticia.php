@@ -53,6 +53,10 @@ class FonteFicticia implements FonteDeDados
         'sumiu_sem_venda' => '90020',        // estoque zerado sem nenhuma venda: saiu sem prova
         // Risco de vencimento
         'risco_iogurte' => '90021',          // laticínio com estoque para ~30 dias (validade típica 20)
+        // Lucro a mais: preço corrigido há 27 dias (foto de 28 dias atrás), categorias diferentes
+        'lucro_cerveja' => '90022',          // muito volume, diferença pequena (Bebidas)
+        'lucro_queijo' => '90023',           // pouco volume, diferença grande (Açougue e Frios)
+        'lucro_papel' => '90024',            // volume e diferença médios (Limpeza)
     ];
 
     /** Perecíveis comuns: estoque para [mín, máx] dias, dentro da validade e acima do mínimo de "Comprar agora". */
@@ -63,14 +67,21 @@ class FonteFicticia implements FonteDeDados
     /** Quantos dias antes da data de referência foi a importação anterior da demonstração. */
     public const DIAS_FOTO_ANTERIOR = 7;
 
+    /** Uma importação mais antiga, ainda dentro dos 30 dias dos resultados. */
+    public const DIAS_FOTO_MAIS_ANTIGA = 28;
+
     /**
-     * Alertas da importação anterior: [caso, tipo de alerta, dados da foto].
-     * Os dois primeiros produtos comuns que mais vendem entram como "Possível falta" e "Comprar agora" resolvidos.
+     * Alertas das importações anteriores: [caso, tipo de alerta, dados da foto, dias atrás].
+     * Os dois primeiros produtos comuns que mais vendem entram como "Possível falta" e "Comprar agora" resolvidos
+     * na foto de DIAS_FOTO_ANTERIOR.
      */
     public const FOTO_ANTERIOR = [
-        ['resolvido_margem', 'margem_corroida', ['preco_centavos' => 329]],
-        ['sumiu_sem_venda', 'dinheiro_parado', ['estoque' => 6]],
-        ['parado_panetone', 'dinheiro_parado', ['estoque' => 48]],
+        ['resolvido_margem', 'margem_corroida', ['preco_centavos' => 329], self::DIAS_FOTO_ANTERIOR],
+        ['sumiu_sem_venda', 'dinheiro_parado', ['estoque' => 6], self::DIAS_FOTO_ANTERIOR],
+        ['parado_panetone', 'dinheiro_parado', ['estoque' => 48], self::DIAS_FOTO_ANTERIOR],
+        ['lucro_cerveja', 'margem_corroida', ['preco_centavos' => 399], self::DIAS_FOTO_MAIS_ANTIGA],
+        ['lucro_queijo', 'margem_corroida', ['preco_centavos' => 4790], self::DIAS_FOTO_MAIS_ANTIGA],
+        ['lucro_papel', 'margem_corroida', ['preco_centavos' => 2090], self::DIAS_FOTO_MAIS_ANTIGA],
     ];
 
     /** Código que aparece nas vendas mas não existe no cadastro de produtos. */
@@ -326,6 +337,15 @@ class FonteFicticia implements FonteDeDados
         // Risco de vencimento
         $this->plantado($c['risco_iogurte'], 'Iogurte natural 170g', 'Laticínios', 399, 260,
             $todoDia, 3, $paraDias(30));
+
+        // Lucro a mais (preço antigo até o dia da foto mais antiga, inclusive)
+        $antiga = self::DIAS_FOTO_MAIS_ANTIGA;
+        $this->plantado($c['lucro_cerveja'], 'Cerveja lata 350ml Campo Bom', 'Bebidas', 449, 340,
+            $todoDia, 10, $paraDias(15), precoAntes: [$antiga, 399]);
+        $this->plantado($c['lucro_queijo'], 'Queijo prato kg', 'Açougue e Frios', 5490, 4200,
+            $todoDia, 1.5, $paraDias(15), precoAntes: [$antiga, 4790]);
+        $this->plantado($c['lucro_papel'], 'Papel higiênico 12 rolos Campo Bom', 'Limpeza', 2390, 1850,
+            $todoDia, 1.5, $paraDias(15), precoAntes: [$antiga, 2090]);
 
         // Vendas de um código que não existe no cadastro
         for ($o = 89; $o >= 0; $o -= 2) {

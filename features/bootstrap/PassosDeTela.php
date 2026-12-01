@@ -117,9 +117,26 @@ trait PassosDeTela
     #[Then('/^o total de "([^"]+)" é "([^"]+)"$/')]
     public function oTotalDe(string $natureza, string $valor): void
     {
+        $total = $this->total($natureza);
+        $this->confere($total === $valor, "Total de \"{$natureza}\": esperava {$valor}, veio ".($total ?? 'nada').'.');
+    }
+
+    #[Then('/^o total de "([^"]+)" passa de "R\$ ([\d.,]+)"$/')]
+    public function oTotalPassaDe(string $natureza, string $minimo): void
+    {
+        $total = $this->total($natureza);
+        $paraNumero = fn (string $reais) => (float) str_replace(',', '.', str_replace(['R$ ', '.'], '', $reais));
+        $this->confere($total !== null && $paraNumero($total) > $paraNumero($minimo),
+            "Total de \"{$natureza}\": esperava mais de R\$ {$minimo}, veio ".($total ?? 'nada').'.');
+    }
+
+    /** Valor ("R$ 1.024,03") do total de uma natureza, procurado depois do título "Total de cada tipo". */
+    private function total(string $natureza): ?string
+    {
         $totais = mb_substr($this->tela, (int) mb_strpos($this->tela, 'Total de cada tipo'));
         preg_match('/'.preg_quote($natureza, '/').' (R\$ [\d.,]+)/u', $totais, $achado);
-        $this->confere(($achado[1] ?? null) === $valor, "Total de \"{$natureza}\": esperava {$valor}, veio ".($achado[1] ?? 'nada').'.');
+
+        return $achado[1] ?? null;
     }
 
     #[Then('o texto para o WhatsApp contém:')]
