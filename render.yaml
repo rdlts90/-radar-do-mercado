@@ -1,0 +1,9 @@
+# Blueprint do Render: publica a demonstração no plano grátis (dorme depois de 15 min sem uso).
+services:
+  - type: web
+    name: radar-do-mercado
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /up
+    autoDeploy: true

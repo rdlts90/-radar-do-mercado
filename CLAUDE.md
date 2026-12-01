@@ -31,6 +31,7 @@ No Windows, o PHP fica em `%USERPROFILE%\.config\herd-lite\bin`.
 - `app/Http/Controllers/PainelController.php` + `resources/views/` — telas Blade/Tailwind.
 - `config/mercado.php` — limites dos alertas e dados da demonstração.
 - `FonteFicticia::CASOS` — produtos plantados para cada alerta.
+- `Dockerfile`, `docker/iniciar.sh`, `render.yaml` — só para publicar a demonstração no Render (push na `main` = deploy).
 
 ## Convenções
 - Código, tabelas, cenários e textos em português do Brasil; telas pensadas primeiro para celular.
