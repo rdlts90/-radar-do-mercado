@@ -5,7 +5,7 @@
 @section('conteudo')
     <h1 class="text-xl font-bold">O que fazer esta semana</h1>
     <p class="mt-1 text-sm text-stone-600">
-        As {{ count($principais) }} ações que mais valem dinheiro agora. Cada cor é um tipo de dinheiro diferente.
+        As {{ count($principais) }} ações que mais valem dinheiro agora.
     </p>
 
     @if ($linhaResultados)
