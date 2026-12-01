@@ -135,6 +135,33 @@ Funcionalidade: Resultados dos ajustes
     E o total de "Lucro a mais" é "R$ 0,00"
     E vejo o aviso "não some um com o outro"
 
+  Cenário: o lucro a mais soma os ajustes de preço de produtos de categorias diferentes
+    Dado que em 30/10/2026 o "Cerveja lata 350ml" estava em "Margem corroída" vendendo a R$ 3,99
+    E o produto "Cerveja lata 350ml" com preço R$ 4,49, custo R$ 3,40 e estoque 200
+    E ele é da categoria "Bebidas"
+    E ele vendeu 10 por dia de 01/10/2026 a 30/10/2026 a R$ 3,99
+    E ele vendeu 10 por dia de 31/10/2026 a 27/11/2026
+    E que em 30/10/2026 o "Queijo prato kg" estava em "Margem corroída" vendendo a R$ 47,90
+    E o produto "Queijo prato kg" com preço R$ 54,90, custo R$ 42,00 e estoque 30
+    E ele é da categoria "Açougue e Frios"
+    E ele vendeu 1,5 por dia de 01/10/2026 a 30/10/2026 a R$ 47,90
+    E ele vendeu 1,5 por dia de 31/10/2026 a 27/11/2026
+    Quando eu abro os resultados
+    Então vejo "Cerveja lata 350ml" valendo "R$ 140,00"
+    E o cartão de "Cerveja lata 350ml" diz "O preço subiu de R$ 3,99 para R$ 4,49 em 31/10/2026: 280 vendidos × R$ 0,50 = R$ 140,00."
+    E vejo "Queijo prato kg" valendo "R$ 294,00"
+    E o cartão de "Queijo prato kg" diz "O preço subiu de R$ 47,90 para R$ 54,90 em 31/10/2026: 42 vendidos × R$ 7,00 = R$ 294,00."
+    E o total de "Lucro a mais" é "R$ 434,00"
+
+  Cenário: a demonstração mostra lucro a mais em produtos de categorias diferentes
+    Dado que o mercado fictício foi carregado
+    Quando eu abro os resultados
+    Então "Molho de tomate 340g" está como "Resolvido"
+    E "Cerveja lata 350ml Campo Bom" está como "Resolvido"
+    E "Queijo prato kg" está como "Resolvido"
+    E "Papel higiênico 12 rolos Campo Bom" está como "Resolvido"
+    E o total de "Lucro a mais" passa de "R$ 400,00"
+
   Cenário: o resumo lembra o que já voltou
     Dado que em 20/11/2026 o "Leite integral 1L" estava em "Possível falta na gôndola"
     E o produto "Leite integral 1L" com preço R$ 5,00, custo R$ 3,50 e estoque 40
