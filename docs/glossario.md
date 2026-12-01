@@ -27,3 +27,6 @@ Palavras usadas nos cenários (`features/`), no código e nas telas. Uma palavra
 | **Vendas recuperadas** | Total dos resolvidos de falta na gôndola e comprar agora (natureza venda em risco). |
 | **Dinheiro que voltou ao caixa** | Total vendido de produtos que estavam com dinheiro parado. |
 | **Lucro a mais** | Diferença de preço × quantidade vendida no preço novo, nos alertas de margem resolvidos. |
+| **Validade típica** | Quantos dias um produto da categoria costuma durar na prateleira. Estimativa na configuração, porque o ERP não informa a validade de cada lote. |
+| **Excedente** | O que sobra quando a validade acabar, no ritmo atual: estoque − venda média diária × validade típica. |
+| **Risco de vencimento** | Produto com excedente: o estoque dá para mais dias do que a validade. Valor = excedente × custo (natureza dinheiro parado). |

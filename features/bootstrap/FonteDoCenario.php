@@ -39,7 +39,7 @@ final class FonteDoCenario implements FonteDeDados
     public function produtos(): iterable
     {
         foreach ($this->produtos as $nome => $p) {
-            yield new ProdutoRegistro($p['codigo'], $nome, 'Cenário', $p['preco'], $p['custo'], $p['estoque']);
+            yield new ProdutoRegistro($p['codigo'], $nome, $p['categoria'] ?? 'Cenário', $p['preco'], $p['custo'], $p['estoque']);
         }
     }
 

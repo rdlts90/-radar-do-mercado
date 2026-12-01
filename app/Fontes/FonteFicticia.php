@@ -51,6 +51,13 @@ class FonteFicticia implements FonteDeDados
         // Resultados (comparados com a foto de 7 dias atrás, ver FOTO_ANTERIOR)
         'resolvido_margem' => '90019',       // preço subiu há 6 dias: margem corrigida
         'sumiu_sem_venda' => '90020',        // estoque zerado sem nenhuma venda: saiu sem prova
+        // Risco de vencimento
+        'risco_iogurte' => '90021',          // laticínio com estoque para ~30 dias (validade típica 20)
+    ];
+
+    /** Perecíveis comuns: estoque para [mín, máx] dias, dentro da validade e acima do mínimo de "Comprar agora". */
+    private const DIAS_DE_ESTOQUE_PERECIVEL = [
+        'Laticínios' => [10, 15],
     ];
 
     /** Quantos dias antes da data de referência foi a importação anterior da demonstração. */
@@ -218,7 +225,7 @@ class FonteFicticia implements FonteDeDados
 
     /**
      * Produto "saudável": margem entre 22% e 40%, eventual aumento de custo pequeno (até 4%),
-     * estoque para 15 a 45 dias e, se vende quase todo dia, venda no último dia.
+     * estoque para 15 a 45 dias (perecíveis: ver DIAS_DE_ESTOQUE_PERECIVEL) e, se vende quase todo dia, venda no último dia.
      */
     private function produtoComum(string $codigo, string $nome, string $categoria, float $precoReais, float $porDia, bool $granel): void
     {
@@ -247,7 +254,11 @@ class FonteFicticia implements FonteDeDados
             }
         }
 
-        $estoque = $porDia * $this->rng->getFloat(15, 45);
+        $dias = $this->rng->getFloat(15, 45);
+        if ([$minimo, $maximo] = self::DIAS_DE_ESTOQUE_PERECIVEL[$categoria] ?? null) {
+            $dias = $minimo + ($dias - 15) / 30 * ($maximo - $minimo); // mesmo sorteio, outra faixa
+        }
+        $estoque = $porDia * $dias;
         $estoque = $granel ? round($estoque, 3) : ceil($estoque);
 
         $this->produtos[] = new ProdutoRegistro($codigo, $nome, $categoria, $preco, $custo, $estoque);
@@ -311,6 +322,10 @@ class FonteFicticia implements FonteDeDados
             $todoDia, 4, $paraDias(15), precoAntes: [self::DIAS_FOTO_ANTERIOR, 329]);
         $this->plantado($c['sumiu_sem_venda'], 'Vela aromática 200g', 'Casa', 1990, 1100,
             $nunca, 0, 0);
+
+        // Risco de vencimento
+        $this->plantado($c['risco_iogurte'], 'Iogurte natural 170g', 'Laticínios', 399, 260,
+            $todoDia, 3, $paraDias(30));
 
         // Vendas de um código que não existe no cadastro
         for ($o = 89; $o >= 0; $o -= 2) {

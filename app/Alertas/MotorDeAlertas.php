@@ -6,9 +6,10 @@ use App\Alertas\Regras\RegraComprarAgora;
 use App\Alertas\Regras\RegraDinheiroParado;
 use App\Alertas\Regras\RegraFaltaNaGondola;
 use App\Alertas\Regras\RegraMargemCorroida;
+use App\Alertas\Regras\RegraRiscoDeVencimento;
 
 /**
- * Roda as 4 regras sobre os produtos e devolve os alertas em ordem de prioridade:
+ * Roda as 5 regras sobre os produtos e devolve os alertas em ordem de prioridade:
  * por tipo; dentro de "Comprar agora", curva A primeiro; nos demais, maior valor primeiro.
  */
 final class MotorDeAlertas
@@ -34,6 +35,10 @@ final class MotorDeAlertas
                 $c['dinheiro_parado']['dias_sem_venda'],
             ),
             new RegraDinheiroParado($c['dinheiro_parado']['dias_sem_venda']),
+            new RegraRiscoDeVencimento(
+                $c['risco_de_vencimento']['janela_dias'],
+                $c['risco_de_vencimento']['validade_dias'],
+            ),
             new RegraMargemCorroida(
                 $c['margem_corroida']['minima'],
                 $c['margem_corroida']['queda_minima'],
@@ -49,11 +54,17 @@ final class MotorDeAlertas
 
         $alertas = [];
         foreach ($produtos as $produto) {
+            $doProduto = [];
             foreach ($regras as $regra) {
                 if ($alerta = $regra->avaliar($produto)) {
-                    $alertas[] = $alerta;
+                    $doProduto[$alerta->tipo->value] = $alerta;
                 }
             }
+            // Parou de vender: a ação é conferir a prateleira, não dar desconto.
+            if (isset($doProduto[TipoAlerta::FaltaNaGondola->value])) {
+                unset($doProduto[TipoAlerta::RiscoDeVencimento->value]);
+            }
+            array_push($alertas, ...array_values($doProduto));
         }
 
         usort($alertas, fn (Alerta $a, Alerta $b) => $this->chave($a) <=> $this->chave($b));

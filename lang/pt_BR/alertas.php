@@ -40,6 +40,20 @@ return [
         ],
     ],
 
+    'risco_de_vencimento' => [
+        'descricao' => 'Produtos com mais estoque do que vendem antes da validade típica da categoria. Faça promoção cedo, enquanto ainda dá para vender com pouco desconto.',
+        'acao' => 'Faça promoção agora: no ritmo atual, sobram cerca de :excedente quando a validade acabar. Comece com 20% de desconto; se não acelerar em uma semana, vá para 40%.',
+        'legenda' => 'pode vencer na prateleira (pelo custo)',
+        'legenda_sem_custo' => 'custo não cadastrado',
+        'porque' => [
+            'media' => 'Vende em média :media por dia (últimos :dias).',
+            'estoque' => 'O estoque de :estoque dá para :cobertura, mas :categoria costuma vencer em :validade.',
+            'conta' => 'Conta: :estoque − :media × :validade_numero = :excedente que devem sobrar × custo de :custo = :valor.',
+            'sem_custo' => 'Devem sobrar :excedente. O custo deste produto não está cadastrado, por isso não dá para calcular o valor.',
+            'estimativa' => 'A validade é uma estimativa da categoria: confira a data na embalagem.',
+        ],
+    ],
+
     'margem_corroida' => [
         'descricao' => 'Produtos em que sobra pouco do preço depois de pagar o custo (menos de :minima) ou em que a margem caiu :queda pontos ou mais depois de um aumento do fornecedor.',
         'acao' => 'Reajuste o preço de :preco para :sugerido.',

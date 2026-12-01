@@ -37,7 +37,8 @@ final class CalculaResultados
 
         $grupos = [];
         foreach ($fotos as $foto) {
-            if ($foto['data']->betweenIncluded($inicio, $hoje)) {
+            // Risco de vencimento ainda não tem regra de prova: fica fora dos resultados.
+            if ($foto['tipo'] !== TipoAlerta::RiscoDeVencimento && $foto['data']->betweenIncluded($inicio, $hoje)) {
                 $grupos[$foto['tipo']->value.'|'.$foto['codigo']][] = $foto;
             }
         }

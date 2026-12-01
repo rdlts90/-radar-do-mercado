@@ -26,6 +26,9 @@ final class TextoDoAlerta
             TipoAlerta::DinheiroParado => __($a->valorCentavos === null
                 ? 'alertas.dinheiro_parado.acao_sem_custo'
                 : 'alertas.dinheiro_parado.acao'),
+            TipoAlerta::RiscoDeVencimento => __('alertas.risco_de_vencimento.acao', [
+                'excedente' => Formata::numero(round($d['excedente'])),
+            ]),
             TipoAlerta::MargemCorroida => __('alertas.margem_corroida.acao', [
                 'preco' => Formata::reais($d['preco_centavos']),
                 'sugerido' => Formata::reais($d['preco_sugerido_centavos']),
@@ -49,6 +52,9 @@ final class TextoDoAlerta
             TipoAlerta::DinheiroParado => __($a->valorCentavos === null
                 ? 'alertas.dinheiro_parado.legenda_sem_custo'
                 : 'alertas.dinheiro_parado.legenda'),
+            TipoAlerta::RiscoDeVencimento => __($a->valorCentavos === null
+                ? 'alertas.risco_de_vencimento.legenda_sem_custo'
+                : 'alertas.risco_de_vencimento.legenda'),
             TipoAlerta::MargemCorroida => __('alertas.margem_corroida.legenda', ['dias' => Formata::dias($d['dias_periodo'])]),
             TipoAlerta::ComprarAgora => __('alertas.comprar_agora.legenda', ['dias' => Formata::dias($d['cobertura_minima_dias'])]),
         };
@@ -84,6 +90,22 @@ final class TextoDoAlerta
                     : __('alertas.dinheiro_parado.porque.conta', [
                         'estoque' => Formata::numero($d['estoque']), 'custo' => Formata::reais($d['custo_centavos']), 'valor' => $valor,
                     ]),
+            ],
+
+            TipoAlerta::RiscoDeVencimento => [
+                __('alertas.risco_de_vencimento.porque.media', ['media' => Formata::numero($d['media_diaria']), 'dias' => Formata::dias($d['dias_media'])]),
+                __('alertas.risco_de_vencimento.porque.estoque', [
+                    'estoque' => Formata::numero($d['estoque']), 'cobertura' => Formata::dias($d['cobertura_dias']),
+                    'categoria' => $d['categoria'], 'validade' => Formata::dias($d['validade_dias']),
+                ]),
+                $d['custo_centavos'] === null
+                    ? __('alertas.risco_de_vencimento.porque.sem_custo', ['excedente' => Formata::numero($d['excedente'])])
+                    : __('alertas.risco_de_vencimento.porque.conta', [
+                        'estoque' => Formata::numero($d['estoque']), 'media' => Formata::numero($d['media_diaria']),
+                        'validade_numero' => $d['validade_dias'], 'excedente' => Formata::numero($d['excedente']),
+                        'custo' => Formata::reais($d['custo_centavos']), 'valor' => $valor,
+                    ]),
+                __('alertas.risco_de_vencimento.porque.estimativa'),
             ],
 
             TipoAlerta::MargemCorroida => array_values(array_filter([
@@ -141,6 +163,7 @@ final class TextoDoAlerta
         return match ($tipo) {
             TipoAlerta::FaltaNaGondola => __('alertas.falta_na_gondola.descricao', ['dias_minimo' => $c['falta_na_gondola']['dias_sem_venda']]),
             TipoAlerta::DinheiroParado => __('alertas.dinheiro_parado.descricao', ['dias_minimo' => $c['dinheiro_parado']['dias_sem_venda']]),
+            TipoAlerta::RiscoDeVencimento => __('alertas.risco_de_vencimento.descricao'),
             TipoAlerta::MargemCorroida => __('alertas.margem_corroida.descricao', [
                 'minima' => Formata::percentual($c['margem_corroida']['minima']),
                 'queda' => Formata::numero($c['margem_corroida']['queda_minima'] * 100),

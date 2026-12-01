@@ -30,7 +30,7 @@ Funcionalidade: Resumo da semana
   Cenário: totais separados por tipo de dinheiro
     Quando eu abro o resumo
     Então o total de "Venda em risco" é "R$ 2.332,90"
-    E o total de "Dinheiro parado" é "R$ 936,00"
+    E o total de "Dinheiro parado" é "R$ 1.024,03"
     E o total de "Margem" é "R$ 420,66"
     E vejo o aviso "não some um com o outro"
 
@@ -45,6 +45,6 @@ Funcionalidade: Resumo da semana
       R$ 1.109,03 de venda em risco nos próximos 7 dias
       Compre 101: o estoque dá só para 2,4 dias. Custo estimado da compra: R$ 2.171,50.
       • Venda em risco: R$ 2.332,90 (falta na gôndola + comprar agora)
-      • Dinheiro parado: R$ 936,00 (empatado no estoque, pelo custo)
+      • Dinheiro parado: R$ 1.024,03 (empatado no estoque, pelo custo)
       • Margem: R$ 420,66 (a mais em 30 dias com os preços sugeridos)
       """

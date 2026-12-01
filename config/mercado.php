@@ -28,6 +28,17 @@ return [
             'dias_sem_venda' => 30,
         ],
 
+        // O estoque dá para mais dias de venda do que a validade típica da categoria.
+        'risco_de_vencimento' => [
+            'janela_dias' => 28,          // dias usados para a venda média
+            // Estimativa por categoria; categoria fora da lista não entra.
+            // Validade menor que comprar_agora.cobertura_minima_dias (7) faria os dois alertas brigarem:
+            // padaria, hortifrúti e açougue entram depois que "Comprar agora" respeitar a validade.
+            'validade_dias' => [
+                'Laticínios' => 20,
+            ],
+        ],
+
         // Margem sobre o preço: (preço - custo) / preço.
         'margem_corroida' => [
             'minima' => 0.15,             // abaixo disso, alerta

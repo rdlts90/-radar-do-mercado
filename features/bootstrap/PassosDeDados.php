@@ -65,6 +65,18 @@ trait PassosDeDados
         $this->novoProduto($nome, $this->centavos($preco), null, $this->numero($estoque));
     }
 
+    #[Given('/^ele é da categoria "([^"]+)"$/')]
+    public function eDaCategoria(string $categoria): void
+    {
+        $this->produtos[$this->ultimo()]['categoria'] = $categoria;
+    }
+
+    #[Given('/^que a validade típica de "([^"]+)" é de (\d+) dias$/')]
+    public function queAValidadeTipica(string $categoria, string $dias): void
+    {
+        config(["mercado.alertas.risco_de_vencimento.validade_dias.{$categoria}" => (int) $dias]);
+    }
+
     #[Given('/^ele foi cadastrado há (\d+) dias$/')]
     public function foiCadastradoHa(string $dias): void
     {
