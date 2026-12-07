@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Apresentacao\Formata;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -29,8 +30,15 @@ class TelasTest extends TestCase
 
     public function test_calculo_fica_guardado_ate_a_proxima_importacao(): void
     {
+        // Cache em arquivo, como na hospedagem: grava e lê de volta (serializa) de verdade.
+        config(['cache.default' => 'file']);
+        Cache::flush();
+
         $this->artisan('mercado:demo');
         $this->get('/')->assertSee('Arroz tipo 1 5kg Campo Bom');
+        foreach (['/', '/resultados', '/alertas/comprar_agora'] as $tela) {
+            $this->get($tela)->assertOk();
+        }
 
         // Sem recalcular: a tela continua igual mesmo se os dados do banco sumirem.
         DB::table('produtos')->delete();
@@ -40,6 +48,8 @@ class TelasTest extends TestCase
         $this->artisan('mercado:demo');
         DB::table('produtos')->delete();
         $this->get('/')->assertSee('Nenhum alerta agora');
+
+        Cache::flush();
     }
 
     public function test_formatacao_brasileira(): void

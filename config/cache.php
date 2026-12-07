@@ -1,5 +1,10 @@
 <?php
 
+use App\Alertas\Alerta;
+use App\Alertas\TipoAlerta;
+use App\Resultados\Resultado;
+use App\Resultados\Resultados;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 return [
@@ -131,6 +136,13 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Só as classes que o painel guarda (alertas e resultados de cada importação).
+    'serializable_classes' => [
+        Alerta::class,
+        TipoAlerta::class,
+        Resultados::class,
+        Resultado::class,
+        CarbonImmutable::class,
+    ],
 
 ];
