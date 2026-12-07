@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Apresentacao\Formata;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -24,6 +25,21 @@ class TelasTest extends TestCase
         $this->artisan('mercado:demo');
 
         $this->get('/alertas/qualquer_coisa')->assertNotFound();
+    }
+
+    public function test_calculo_fica_guardado_ate_a_proxima_importacao(): void
+    {
+        $this->artisan('mercado:demo');
+        $this->get('/')->assertSee('Arroz tipo 1 5kg Campo Bom');
+
+        // Sem recalcular: a tela continua igual mesmo se os dados do banco sumirem.
+        DB::table('produtos')->delete();
+        $this->get('/')->assertSee('Arroz tipo 1 5kg Campo Bom');
+
+        // Importação nova: recalcula (aqui, sem nenhum produto).
+        $this->artisan('mercado:demo');
+        DB::table('produtos')->delete();
+        $this->get('/')->assertSee('Nenhum alerta agora');
     }
 
     public function test_formatacao_brasileira(): void

@@ -36,6 +36,20 @@ document.addEventListener('click', async (evento) => {
     }
 });
 
+// Na hospedagem: guarda as telas no celular (ver public/sw.js). As outras abas são guardadas
+// uma vez por visita, para trocar de aba também abrir na hora.
+if (document.body.dataset.guardarTelas !== undefined && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then((registro) => {
+            if (sessionStorage.getItem('telas-guardadas')) return;
+            const telas = [...document.querySelectorAll('nav a')].map((a) => new URL(a.href)).map((u) => u.origin + u.pathname);
+            registro.active?.postMessage({ guardar: telas });
+            sessionStorage.setItem('telas-guardadas', '1');
+        })
+        .catch(() => {});
+}
+
 // Ao chegar numa lista vindo do resumo (#produto-123), já abre o "Por que estou vendo isso?".
 const alvo = location.hash ? document.getElementById(location.hash.slice(1)) : null;
 alvo?.querySelector('details')?.setAttribute('open', '');

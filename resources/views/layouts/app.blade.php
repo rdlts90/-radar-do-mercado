@@ -6,7 +6,7 @@
     <title>@yield('titulo', 'Resumo') · {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-stone-100 font-sans text-stone-900 antialiased">
+<body class="min-h-screen bg-stone-100 font-sans text-stone-900 antialiased" @production data-guardar-telas @endproduction>
 
     @if ($demo ?? false)
         <div class="sticky top-0 z-20 bg-amber-400 px-4 py-2 text-center text-sm font-semibold text-amber-950">

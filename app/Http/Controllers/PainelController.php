@@ -11,6 +11,8 @@ use App\Apresentacao\TextoDoAlerta;
 use App\Apresentacao\TextoDoResultado;
 use App\Models\Importacao;
 use App\Resultados\CarregaResultados;
+use App\Resultados\Resultados;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class PainelController extends Controller
@@ -58,14 +60,13 @@ class PainelController extends Controller
             return view('sem-dados');
         }
 
-        $carrega = new CarregaResultados;
-        $temHistorico = $carrega->temHistorico($importacao->data_referencia);
+        $temHistorico = (new CarregaResultados)->temHistorico($importacao->data_referencia);
 
         return view('resultados', [
             ...$this->comum($importacao, $alertas),
             'textoResultado' => $textoResultado,
             'temHistorico' => $temHistorico,
-            'resultados' => $temHistorico ? $carrega->resultados($importacao->data_referencia) : null,
+            'resultados' => $temHistorico ? $this->resultadosDe($importacao) : null,
             'periodo' => config('mercado.resultados.periodo_dias'),
         ]);
     }
@@ -73,7 +74,7 @@ class PainelController extends Controller
     /** Linha do resumo com o que já voltou depois de agir nos alertas, ou null se ainda não voltou nada. */
     private function linhaResultados(Importacao $importacao): ?string
     {
-        $resultados = (new CarregaResultados)->resultados($importacao->data_referencia);
+        $resultados = $this->resultadosDe($importacao);
 
         return $resultados->temGanho() ? (new TextoDoResultado)->linhaDoResumo($resultados) : null;
     }
@@ -86,9 +87,26 @@ class PainelController extends Controller
             return null;
         }
 
-        $produtos = (new CarregaAnalise)->produtos($importacao->data_referencia);
+        $alertas = $this->lembrar($importacao, 'alertas', fn () => (new MotorDeAlertas(config('mercado.alertas')))
+            ->avaliar((new CarregaAnalise)->produtos($importacao->data_referencia)));
 
-        return [$importacao, (new MotorDeAlertas(config('mercado.alertas')))->avaliar($produtos)];
+        return [$importacao, $alertas];
+    }
+
+    private function resultadosDe(Importacao $importacao): Resultados
+    {
+        return $this->lembrar($importacao, 'resultados', fn () => (new CarregaResultados)->resultados($importacao->data_referencia));
+    }
+
+    /**
+     * Os cálculos só mudam com uma importação nova (ou com outra configuração):
+     * calcula uma vez e guarda. No plano grátis da hospedagem, recalcular a cada tela leva segundos.
+     */
+    private function lembrar(Importacao $importacao, string $nome, callable $calcula): mixed
+    {
+        $chave = "painel.{$nome}.{$importacao->id}.{$importacao->created_at?->timestamp}.".md5(json_encode(config('mercado')));
+
+        return Cache::rememberForever($chave, $calcula);
     }
 
     /** Variáveis que o layout usa em todas as telas. */

@@ -37,3 +37,6 @@ A perda por vencimento é a maior parte da quebra no varejo alimentar (Abras 202
 
 ### 12. Demonstração publicada no Render (plano grátis) — 2026-12-01
 Para mostrar no celular, a demonstração roda no Render a partir do `render.yaml` + `Dockerfile` do repositório. O Docker serve só para hospedar; no dia a dia o projeto continua sem ele. O disco do plano grátis é apagado a cada início: o banco é recriado e o mercado fictício é carregado de novo (`docker/iniciar.sh`). Sem autenticação: **nunca** publicar dados de um cliente de verdade lá. **Por quê:** o único plano gratuito sem prazo e sem cartão que roda Laravel; em troca, a primeira visita depois de 15 minutos parado demora cerca de 1 minuto.
+
+### 13. Cálculos guardados por importação e telas guardadas no celular — 2026-12-07
+No plano grátis cada tela levava 3–4 s (recalculava todos os alertas) e a primeira visita ~30 s (servidor acordando). Alertas e resultados ficam no cache do Laravel até a próxima importação (ou mudança em `config/mercado.php`). Em produção, `public/sw.js` guarda as telas no celular: abrem na hora com a última versão e atualizam em segundo plano. **Por quê:** a demonstração precisa abrir rápido na frente do cliente; os dados só mudam a cada importação.
